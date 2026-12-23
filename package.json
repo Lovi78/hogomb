@@ -1,0 +1,13 @@
+{
+  "name": "hogomb",
+  "version": "1.0.0",
+  "description": "A snow globe that grows from a name, and writes your message in snow.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build": "node tools/build.mjs"
+  }
+}
