@@ -126,7 +126,7 @@ function simulate(dt) {
   if (body.shaking === 0) script();
 
   S.writing += ((snow.writing ? 1 : 0) - S.writing) * (1 - Math.exp(-dt * 3));
-  if (wanted !== null) { S.veil = Math.min(1, S.veil + dt * 2.6); if (S.veil === 1) { const n = wanted; wanted = null; grow(n); } }
+  if (wanted !== null) { S.veil = Math.min(1, S.veil + dt * 2.6); if (S.veil === 1) { const n = wanted; wanted = null; grow(n); if (preview) { preview = false; plan(); } } }
   else { S.veil = Math.max(0, S.veil - dt * 0.9); S.lit = Math.min(1, S.lit + dt * (S.veil < 0.5 ? 0.42 : 0)); }
   S.wind += dt * (box.on ? box.tempo : 0) * 1.1;
   box.tick(dt, fluid.speed);
@@ -230,9 +230,9 @@ function words() {
 }
 function music(on) { if (on) box.start(); else box.stop(); if (on && box.spring < 0.3) box.wind(1); store.set('sound', on ? '1' : '0'); words(); }
 
-let typing = 0;
-$('to').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => want($('to').value || t.default), 420); });
-for (const id of ['msg', 'from']) $(id).addEventListener('input', () => { clearTimeout(typing); if (id === 'from') R.setPlate(plateLines()); typing = setTimeout(() => { if (draft().msg) { stopWriting(); plan(); writeAt = S.time; } }, 900); });
+let naming = 0, typing = 0, preview = false; // separate timers: people tab on quickly
+$('to').addEventListener('input', () => { clearTimeout(naming); naming = setTimeout(() => { want($('to').value || t.default); if (wanted === null) R.setPlate(plateLines()); }, 420); });
+for (const id of ['msg', 'from']) $(id).addEventListener('input', () => { clearTimeout(typing); if (id === 'from') R.setPlate(plateLines()); typing = setTimeout(() => { if (!draft().msg) return; if (wanted !== null) { preview = true; return; } stopWriting(); plan(); writeAt = S.time; }, 900); });
 $('make').addEventListener('submit', async (e) => {
   e.preventDefault(); const g = draft(); if (!g.to) { $('to').focus(); return; }
   if (!g.msg) g.msg = t.msgHint;
